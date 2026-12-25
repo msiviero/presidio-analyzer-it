@@ -1,6 +1,6 @@
 # presidio-analyzer-it
 
-Presidio Analyzer image tuned for a LiteLLM "Presidio PII" guardrail with:
+Presidio Analyzer image with:
 
 - **Italian + English PII**: spaCy NER (`en_core_web_md`, `it_core_news_md`) plus the built-in Italian entities (`IT_FISCAL_CODE`, `IT_VAT_CODE`, `IT_DRIVER_LICENSE`, `IT_IDENTITY_CARD`, `IT_PASSPORT`) and generic entities (IBAN, credit card, email, phone, URL, ...).
 - **Credentials**: custom pattern recognizers for AWS keys, GitHub tokens, Google API keys, Slack tokens, Stripe secret keys, OpenAI-style `sk-` keys, JWTs, and PEM private keys.
@@ -56,50 +56,29 @@ curl -s localhost:3000/analyze -H 'content-type: application/json' -d '{
 }'
 ```
 
-## Deploy on Coolify
+## Run it
 
-**Analyzer (this repo):**
+The analyzer serves HTTP on port `3000`. The image carries a built-in Docker healthcheck on `GET /health`.
 
-Option A — pull the published image (faster, no build on the server):
+- Startup takes ~10-30 s; both spaCy models load at boot.
+- Budget ~1.5 GB RAM with both languages loaded.
+- Keep the service on an internal network. The API has no authentication.
+- Requests select the language with the `language` parameter (`en` or `it`); pattern-based recognizers fire on both.
 
-1. New resource, type **Docker Image**, image `ghcr.io/msiviero/presidio-analyzer-it:latest`.
-2. Port `3000`, health check path `/health` (the image also has a built-in Docker healthcheck).
-3. Enable **Connect To Predefined Network** so the LiteLLM container can resolve it.
-4. No public domain (Presidio has no authentication).
-5. Resources: 1.5 GB RAM, 2 vCPU. Startup takes ~10-30 s (both models load).
+For masking or redaction, pair it with the stock Presidio Anonymizer image, `ghcr.io/data-privacy-stack/presidio-anonymizer` (pin the same version tag as this image).
 
-Option B — build on Coolify:
+## Detected entities
 
-1. New resource from this git repo, build pack **Dockerfile**, then the same settings as above.
+Suggested actions in a guardrail: mask the PII entities, block the credential entities.
 
-**Anonymizer (separate resource, no build needed)** — LiteLLM calls it for every `MASK` action:
-
-Create a **Docker Compose Empty** resource with:
-
-```yaml
-services:
-  anonymizer:
-    image: ghcr.io/data-privacy-stack/presidio-anonymizer:2.2.366
-    container_name: presidio-anonymizer
-    restart: unless-stopped
-```
-
-Enable **Connect To Predefined Network**, no domain, 256 MB RAM.
-
-## LiteLLM guardrail
-
-In the LiteLLM dashboard: **Guardrails → Add Guardrail → Presidio PII**:
-
-- Analyzer: `http://<analyzer-container-name>:3000` (read the generated container name from the Coolify resource view)
-- Anonymizer: `http://presidio-anonymizer:3000`
-- Language: `it`, mode: `pre_call`, default on
-- Entities: `PERSON`, `LOCATION`, `EMAIL_ADDRESS`, `PHONE_NUMBER`, `IBAN_CODE`, `CREDIT_CARD` → `MASK`; the five `IT_*` entities → `MASK`
-- Add the credential entities via the **Custom entity name** input: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `GITHUB_TOKEN`, `GOOGLE_API_KEY`, `SLACK_TOKEN`, `STRIPE_SECRET_KEY`, `OPENAI_API_KEY`, `JWT`, `PRIVATE_KEY` → `BLOCK`
-
-Per-request language override (optional): a client can send `"metadata": {"guardrail_config": {"language": "en"}}`.
+- **Mask — general**: `PERSON`, `LOCATION`, `EMAIL_ADDRESS`, `PHONE_NUMBER`, `IBAN_CODE`, `CREDIT_CARD`
+- **Mask — Italy**: `IT_FISCAL_CODE`, `IT_VAT_CODE`, `IT_DRIVER_LICENSE`, `IT_IDENTITY_CARD`, `IT_PASSPORT`
+- **Block — credentials**: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `GITHUB_TOKEN`, `GOOGLE_API_KEY`, `SLACK_TOKEN`, `STRIPE_SECRET_KEY`, `OPENAI_API_KEY`, `JWT`, `PRIVATE_KEY`
+- **Also detected**: date/time, IP, URL, UUID, MAC address, crypto wallet addresses (`DATE_TIME`, `IP_ADDRESS`, `URL`, `UUID`, `MAC_ADDRESS`, `CRYPTO`)
 
 ## Tuning
 
-- Suppress false positives in LiteLLM with `presidio_score_thresholds` and `presidio_entities_deny_list` (e.g. Italian NER flags common capitalized words as `PERSON`).
+- Raise `default_score_threshold` in `conf/analyzer.yaml` to cut false positives (e.g. Italian NER flags common capitalized words as `PERSON`).
+- Disable single recognizers with `enabled: false` in `conf/recognizers.yaml`, or set per-recognizer `score_thresholds`.
 - The `OPENAI_API_KEY` pattern (`sk-...`) is the weakest one; check it against your traffic before trusting it.
 - When bumping the base image tag, diff the upstream conf files and refresh `conf/*.yaml`.
