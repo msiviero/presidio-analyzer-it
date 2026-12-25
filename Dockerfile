@@ -1,4 +1,4 @@
-# Presidio Analyzer image for a LiteLLM "Presidio PII" guardrail.
+# Presidio Analyzer image for PII and secret detection (Italian + English).
 #
 # Covers Italian + English PII (NER + Italian ID entities) and
 # provider-issued credentials (custom recognizers in conf/recognizers.yaml).
@@ -12,9 +12,11 @@ USER root
 
 # Swap the baked-in en_core_web_lg for en_core_web_md (NER F1 0.852 vs 0.854,
 # ~14x smaller) and add the Italian pipeline (NER F1 0.877).
+# Models are pip distributions installed by install_nlp_models.py in the base
+# image, so removal goes through pip (the spaCy CLI has no uninstall command).
 # `spacy download` resolves a model version compatible with the spaCy release
 # inside the base image.
-RUN python -m spacy uninstall en_core_web_lg \
+RUN pip uninstall -y en-core-web-lg \
     && python -m spacy download en_core_web_md \
     && python -m spacy download it_core_news_md
 
