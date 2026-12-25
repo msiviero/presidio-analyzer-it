@@ -1,0 +1,777 @@
+# Recognizer registry configuration.
+# Based on presidio_analyzer/conf/default_recognizers.yaml @ 2.2.366 with:
+#   1. supported_languages extended to [en, it]
+#   2. The five Italian recognizers registered for en as well (they are
+#      pattern-based and do not need the Italian NLP model), so fiscal codes,
+#      VAT numbers etc. are detected regardless of the request language.
+#   3. Custom recognizers for provider-issued credentials and secrets.
+#
+# NOTE: supported_languages here must match conf/analyzer.yaml exactly.
+supported_languages:
+  - en
+  - it
+global_regex_flags: 26
+
+# To restrict the loaded predefined recognizers to a subset of countries
+# (mirrors ``supported_languages``), uncomment ``supported_countries`` and
+# list ISO-3166-1 alpha-2 codes (case-insensitive). Locale-agnostic
+# recognizers (those without a ``country_code`` below) are always loaded
+# regardless of this filter.
+#
+# supported_countries:
+#   - us
+#   - uk
+
+recognizers:
+  # Recognizers listed here can either be loaded from the recognizers defined in code (type: predefined),
+  # or created based on the provided configuration (type: custom).
+  # For predefined:
+  # - If only a recognizer name is provided, a predefined recognizer with this name and default parameters will be loaded.
+  # - If a parameter isn't provided, the default one would be loaded.
+  # - Use 'class_name' to specify the Python class when using a custom 'name' for display/metadata
+  # - The optional ``country_code`` field (ISO-3166-1 alpha-2) makes the recognizer's country tag
+  #   visible to no-code YAML readers. It must match the recognizer class's ``COUNTRY_CODE``
+  #   attribute; mismatches raise at load time. Locale-agnostic recognizers omit ``country_code``.
+  # For custom:
+  # - See an example configuration here: https://github.com/data-privacy-stack/presidio/blob/main/presidio-analyzer/presidio_analyzer/conf/example_recognizers.yaml
+  # - Custom pattern recognizers with this configuration can be added to this file, with type: custom
+  #  For recognizers supporting more than one language, an instance of the recognizer for each language will be created.
+  # For example, see the CreditCardRecognizer definition below:
+  - name: CreditCardRecognizer
+    supported_languages:
+    - language: en
+      context: [credit, card, visa, mastercard, cc, amex, discover, jcb, diners, maestro, instapayment]
+    - language: es
+      context: [tarjeta, credito, visa, mastercard, cc, amex, discover, jcb, diners, maestro, instapayment]
+    - language: it
+    - language: pl
+    type: predefined
+    # score_thresholds:
+    #   default: 0.4
+    #   CREDIT_CARD: 0.7
+
+  - name: UsBankRecognizer
+    supported_languages: 
+    - en
+    type: predefined
+    country_code: us
+
+  - name: UsLicenseRecognizer
+    supported_languages: 
+    - en
+    type: predefined
+    country_code: us
+
+  - name: UsItinRecognizer
+    supported_languages: 
+    - en
+    type: predefined
+    country_code: us
+  
+  - name: UsPassportRecognizer
+    supported_languages: 
+    - en
+    type: predefined
+    country_code: us
+  
+  - name: UsSsnRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    country_code: us
+
+  - name: UsMbiRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: us
+
+  - name: UsNpiRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: us
+
+  - name: AbaRoutingRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: us
+
+  - name: UsHealthInsuranceMemberIdRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: us
+
+  - name: UsPriorAuthorizationNumberRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: us
+
+  - name: UsClaimNumberRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: us
+
+  - name: UsPrescriptionNumberRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: us
+
+  - name: UsReferralNumberRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: us
+
+  - name: UsProviderTaxIdRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: us
+
+  - name: NhsRecognizer
+    supported_languages: 
+    - en
+    type: predefined
+    country_code: uk
+    
+  - name: UkDrivingLicenceRecognizer
+    supported_languages: 
+    - en
+    type: predefined
+    enabled: false
+    country_code: uk
+
+  - name: UkNinoRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: uk
+
+  - name: UkPassportRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: uk
+
+  - name: UkPostcodeRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: uk
+
+  - name: UkVehicleRegistrationRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: uk
+
+  - name: SgFinRecognizer
+    supported_languages: 
+    - en
+    type: predefined
+    enabled: false
+    country_code: sg
+
+  - name: SgUenRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: sg
+
+  - name: AuAbnRecognizer
+    supported_languages: 
+    - en
+    type: predefined
+    enabled: false
+    country_code: au
+
+  - name: AuAcnRecognizer
+    supported_languages: 
+    - en
+    type: predefined
+    enabled: false
+    country_code: au
+
+  - name: AuTfnRecognizer
+    supported_languages: 
+    - en
+    type: predefined
+    enabled: false
+    country_code: au
+
+  - name: AuMedicareRecognizer
+    supported_languages: 
+    - en
+    type: predefined
+    enabled: false
+    country_code: au
+
+  - name: NgNinRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: ng
+
+  - name: NgVehicleRegistrationRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: ng
+
+  - name: InPanRecognizer
+    supported_languages: 
+    - en
+    type: predefined
+    enabled: false
+    country_code: in
+
+  - name: InAadhaarRecognizer
+    supported_languages: 
+    - en
+    type: predefined
+    enabled: false
+    country_code: in
+
+  - name: InVehicleRegistrationRecognizer
+    supported_languages: 
+    - en
+    type: predefined
+    enabled: false
+    country_code: in
+
+  - name: InPassportRecognizer
+    supported_languages: 
+    - en
+    type: predefined
+    enabled: false
+    country_code: in
+
+  - name: EsNifRecognizer
+    supported_languages: 
+    - es
+    type: predefined
+    country_code: es
+
+  - name: EsNieRecognizer
+    supported_languages: 
+    - es
+    type: predefined
+    country_code: es
+
+  - name: EsPassportRecognizer
+    supported_languages:
+    - es
+    type: predefined
+    enabled: false
+    country_code: es
+  
+  # Italian recognizers registered for en as well: they are pattern-based and
+  # independent of the NLP model, so they must fire on every request language.
+  - name: ItDriverLicenseRecognizer
+    supported_languages: 
+    - en
+    - it
+    type: predefined
+    country_code: it
+
+  - name: ItFiscalCodeRecognizer
+    supported_languages: 
+    - en
+    - it
+    type: predefined
+    country_code: it
+
+  - name: ItVatCodeRecognizer
+    supported_languages: 
+    - en
+    - it
+    type: predefined
+    country_code: it
+
+  - name: ItIdentityCardRecognizer
+    supported_languages: 
+    - en
+    - it
+    type: predefined
+    country_code: it
+
+  - name: ItPassportRecognizer
+    supported_languages: 
+    - en
+    - it
+    type: predefined
+    country_code: it
+
+  - name: PhPassportRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: ph
+    
+  - name: PhTinRecognizer
+    supported_languages: 
+    - en
+    type: predefined
+    enabled: false
+    country_code: ph
+
+
+  - name: PlPeselRecognizer
+    supported_languages: 
+    - pl
+    type: predefined
+    country_code: pl
+
+  - name: FiPersonalIdentityCodeRecognizer
+    supported_languages:
+    - fi
+    type: predefined
+    enabled: false
+    country_code: fi
+
+  - name: KrBrnRecognizer
+    supported_languages: 
+    - ko
+    type: predefined
+    enabled: false
+    country_code: kr
+
+  - name: KrRrnRecognizer
+    supported_languages: 
+    - ko
+    - kr
+    type: predefined
+    enabled: false
+    country_code: kr
+
+  - name: KrDriverLicenseRecognizer
+    supported_languages: 
+    - ko
+    type: predefined
+    enabled: false
+    country_code: kr
+
+  - name: KrFrnRecognizer
+    supported_languages:
+    - ko
+    type: predefined
+    enabled: false
+    country_code: kr
+
+  - name: KrPassportRecognizer
+    supported_languages:
+    - ko
+    - kr
+    type: predefined
+    enabled: false
+    country_code: kr
+
+  - name: SeOrganisationsnummerRecognizer
+    supported_languages:
+    - sv
+    type: predefined
+    enabled: false
+    country_code: se
+  
+  - name: SePersonnummerRecognizer
+    supported_languages:
+    - sv
+    type: predefined
+    enabled: false
+    country_code: se
+
+  - name: ZaCompanyRegistrationRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: za
+
+  - name: ZaDriverLicenseRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: za
+
+  - name: ZaIdNumberRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: za
+
+  - name: ZaIncomeTaxNumberRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: za
+
+  - name: ZaLicensePlateRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: za
+
+  - name: ZaMobileNumberRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: za
+
+  - name: ZaPassportRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: za
+
+  - name: ZaTrafficRegisterNumberRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: za
+
+  - name: ZaTelephoneNumberRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: za
+
+  - name: ZaVatNumberRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+    country_code: za
+
+  - name: ThTninRecognizer
+    supported_languages:
+    - th
+    type: predefined
+    enabled: false
+    country_code: th
+
+  - name: TrNationalIdRecognizer
+    supported_languages:
+    - tr
+    type: predefined
+    enabled: false
+    country_code: tr
+
+  - name: TrLicensePlateRecognizer
+    supported_languages:
+    - tr
+    type: predefined
+    enabled: false
+    country_code: tr
+
+  - name: PhUmidRecognizer
+    supported_languages:
+      - en
+    type: predefined
+    enabled: false
+    country_code: ph
+
+  - name: HuggingFaceNerRecognizer
+    supported_languages:
+    - en
+    type: predefined
+    enabled: false
+
+  - name: CryptoRecognizer
+    type: predefined
+
+  - name: DateRecognizer
+    type: predefined
+
+  - name: EmailRecognizer
+    type: predefined
+
+  - name: IbanRecognizer
+    type: predefined
+
+  - name: IpRecognizer
+    type: predefined
+
+  - name: MedicalLicenseRecognizer
+    type: predefined
+    country_code: us
+
+  - name: MacAddressRecognizer
+    type: predefined
+
+  - name: UuidRecognizer
+    type: predefined
+
+  - name: PhoneRecognizer
+    type: predefined
+
+  - name: UrlRecognizer
+    type: predefined
+
+  - name: InVoterRecognizer
+    type: predefined
+    enabled: false
+    country_code: in
+
+  - name: InGstinRecognizer
+    supported_languages: 
+    - en
+    type: predefined
+    enabled: false
+    country_code: in
+
+  # Germany recognizers (disabled by default, enable for German-language pipelines)
+  - name: DeTaxIdRecognizer
+    supported_languages:
+    - de
+    type: predefined
+    enabled: false
+    country_code: de
+
+  - name: DeTaxNumberRecognizer
+    supported_languages:
+    - de
+    type: predefined
+    enabled: false
+    country_code: de
+
+  - name: DePassportRecognizer
+    supported_languages:
+    - de
+    type: predefined
+    enabled: false
+    country_code: de
+
+  - name: DeIdCardRecognizer
+    supported_languages:
+    - de
+    type: predefined
+    enabled: false
+    country_code: de
+
+  - name: DeSocialSecurityRecognizer
+    supported_languages:
+    - de
+    type: predefined
+    enabled: false
+    country_code: de
+
+  - name: DeHealthInsuranceRecognizer
+    supported_languages:
+    - de
+    type: predefined
+    enabled: false
+    country_code: de
+
+  - name: DeKfzRecognizer
+    supported_languages:
+    - de
+    type: predefined
+    enabled: false
+    country_code: de
+
+  - name: DeHandelsregisterRecognizer
+    supported_languages:
+    - de
+    type: predefined
+    enabled: false
+    country_code: de
+
+  - name: DePlzRecognizer
+    supported_languages:
+    - de
+    type: predefined
+    enabled: false
+    country_code: de
+
+  - name: DeLanrRecognizer
+    supported_languages:
+    - de
+    type: predefined
+    enabled: false
+    country_code: de
+
+  - name: DeBsnrRecognizer
+    supported_languages:
+    - de
+    type: predefined
+    enabled: false
+    country_code: de
+
+  - name: DeVatIdRecognizer
+    supported_languages:
+    - de
+    type: predefined
+    enabled: false
+    country_code: de
+
+  - name: DeFuehrerscheinRecognizer
+    supported_languages:
+    - de
+    type: predefined
+    enabled: false
+    country_code: de
+
+  - name: BasicLangExtractRecognizer
+    supported_languages:
+      - en
+    type: predefined
+    enabled: false
+    config_path: presidio_analyzer/conf/langextract_config_basic.yaml
+
+  - name: CaSinRecognizer
+    supported_languages:
+    - en
+    - fr
+    type: predefined
+    enabled: false
+    country_code: ca
+
+  - name: CaPostalCodeRecognizer
+    supported_languages:
+    - en
+    - fr
+    type: predefined
+    enabled: false
+    country_code: ca
+
+  # ---------------------------------------------------------------------------
+  # Custom recognizers: provider-issued credentials and secrets.
+  #
+  # The registry sets global_regex_flags: 26, which includes IGNORECASE.
+  # Vendor prefixes (AKIA, eyJ, ghp_, ...) are case-sensitive, so every
+  # pattern is wrapped in a scoped (?-i:...) group.
+  # Supported actions in LiteLLM: MASK (placeholder) or BLOCK (reject request).
+  # ---------------------------------------------------------------------------
+  - name: AwsAccessKeyIdRecognizer
+    type: custom
+    supported_entity: AWS_ACCESS_KEY_ID
+    supported_languages: [en, it]
+    patterns:
+      - name: "AWS access key ID"
+        regex: '(?-i:(?:AKIA|ASIA|ABIA|ACCA)[0-9A-Z]{16})'
+        score: 0.85
+    context: [aws, access, key]
+
+  - name: AwsSecretAccessKeyRecognizer
+    type: custom
+    supported_entity: AWS_SECRET_ACCESS_KEY
+    supported_languages: [en, it]
+    patterns:
+      - name: "AWS secret access key (name-anchored: the 40-char value has no structure of its own)"
+        regex: '(?i:aws[_-]?secret[_-]?access[_-]?key)\s*[:=]\s*[A-Za-z0-9/+=]{40}'
+        score: 0.85
+
+  - name: GitHubTokenRecognizer
+    type: custom
+    supported_entity: GITHUB_TOKEN
+    supported_languages: [en, it]
+    patterns:
+      - name: "GitHub classic token (ghp_/gho_/ghu_/ghr_ + 36 base62)"
+        regex: '(?-i:(?:ghp|gho|ghu|ghr)_[A-Za-z0-9]{36})'
+        score: 0.85
+      - name: "GitHub fine-grained PAT (github_pat_...)"
+        regex: '(?-i:github_pat_[A-Za-z0-9_]{30,})'
+        score: 0.8
+
+  - name: GoogleApiKeyRecognizer
+    type: custom
+    supported_entity: GOOGLE_API_KEY
+    supported_languages: [en, it]
+    patterns:
+      - name: "Google API key (AIza + 35)"
+        regex: '(?-i:AIza[0-9A-Za-z_-]{35})'
+        score: 0.85
+
+  - name: SlackTokenRecognizer
+    type: custom
+    supported_entity: SLACK_TOKEN
+    supported_languages: [en, it]
+    patterns:
+      - name: "Slack bot/user/refresh token (xoxb-/xoxp-/xoxe-)"
+        regex: '(?-i:xox[bpe]-[A-Za-z0-9-]{10,})'
+        score: 0.8
+      - name: "Slack app-level token (xapp-)"
+        regex: '(?-i:xapp-[A-Za-z0-9-]{20,})'
+        score: 0.8
+
+  - name: StripeSecretKeyRecognizer
+    type: custom
+    supported_entity: STRIPE_SECRET_KEY
+    supported_languages: [en, it]
+    patterns:
+      - name: "Stripe secret/restricted key (sk_live_/rk_live_/sk_test_/rk_test_)"
+        regex: '(?-i:(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,})'
+        score: 0.85
+
+  - name: OpenAIApiKeyRecognizer
+    type: custom
+    supported_entity: OPENAI_API_KEY
+    supported_languages: [en, it]
+    patterns:
+      - name: "OpenAI-style API key (sk-...); weakest pattern, tune on real data"
+        regex: '(?-i:sk-[A-Za-z0-9_-]{30,})'
+        score: 0.7
+    context: [openai, api, key, token]
+
+  - name: JwtRecognizer
+    type: custom
+    supported_entity: JWT
+    supported_languages: [en, it]
+    patterns:
+      - name: "Compact signed JWT (eyJ...eyJ....sig)"
+        regex: '(?-i:eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)'
+        score: 0.75
+    context: [jwt, bearer, authorization, token]
+
+  - name: PrivateKeyRecognizer
+    type: custom
+    supported_entity: PRIVATE_KEY
+    supported_languages: [en, it]
+    patterns:
+      - name: "PEM private key header (BEGIN RSA/EC/OPENSSH/... PRIVATE KEY)"
+        regex: '(?-i:-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----)'
+        score: 0.9
+
+  # Disabled by default: too many false positives on ordinary prose
+  # (matches any "password: <8+ chars>" assignment). Flip enabled: true after
+  # evaluating on your traffic.
+  - name: GenericSecretAssignmentRecognizer
+    type: custom
+    supported_entity: SECRET_ASSIGNMENT
+    supported_languages: [en, it]
+    enabled: false
+    patterns:
+      - name: "password/secret/token assignment"
+        regex: '(?i:(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token|bearer)\s*[:=]\s*["'']?[^\s"'']{8,})'
+        score: 0.5

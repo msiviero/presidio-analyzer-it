@@ -1,0 +1,6 @@
+# Analyzer engine configuration.
+# supported_languages must match conf/recognizers.yaml exactly.
+supported_languages:
+  - en
+  - it
+default_score_threshold: 0.4
