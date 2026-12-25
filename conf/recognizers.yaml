@@ -676,12 +676,15 @@ recognizers:
   - name: AwsAccessKeyIdRecognizer
     type: custom
     supported_entity: AWS_ACCESS_KEY_ID
-    supported_languages: [en, it]
+    supported_languages:
+      - language: en
+        context: [aws, access, key]
+      - language: it
+        context: [aws, chiave, accesso, key]
     patterns:
       - name: "AWS access key ID"
         regex: '(?-i:(?:AKIA|ASIA|ABIA|ACCA)[0-9A-Z]{16})'
         score: 0.85
-    context: [aws, access, key]
 
   - name: AwsSecretAccessKeyRecognizer
     type: custom
@@ -737,22 +740,28 @@ recognizers:
   - name: OpenAIApiKeyRecognizer
     type: custom
     supported_entity: OPENAI_API_KEY
-    supported_languages: [en, it]
+    supported_languages:
+      - language: en
+        context: [openai, api, key, token]
+      - language: it
+        context: [openai, api, chiave, token]
     patterns:
       - name: "OpenAI-style API key (sk-...); weakest pattern, tune on real data"
         regex: '(?-i:sk-[A-Za-z0-9_-]{30,})'
         score: 0.7
-    context: [openai, api, key, token]
 
   - name: JwtRecognizer
     type: custom
     supported_entity: JWT
-    supported_languages: [en, it]
+    supported_languages:
+      - language: en
+        context: [jwt, bearer, authorization, token]
+      - language: it
+        context: [jwt, bearer, autorizzazione, token]
     patterns:
       - name: "Compact signed JWT (eyJ...eyJ....sig)"
         regex: '(?-i:eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)'
         score: 0.75
-    context: [jwt, bearer, authorization, token]
 
   - name: PrivateKeyRecognizer
     type: custom
