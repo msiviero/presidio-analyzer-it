@@ -7,6 +7,8 @@ Presidio Analyzer image tuned for a LiteLLM "Presidio PII" guardrail with:
 
 Base image: `ghcr.io/data-privacy-stack/presidio-analyzer:2.2.366` (the legacy `mcr.microsoft.com/presidio-*` images are no longer updated).
 
+Published image: `ghcr.io/msiviero/presidio-analyzer-it` (public, `linux/amd64` + `linux/arm64`), built by GitHub Actions on every push to `main`.
+
 ## How it works
 
 The analyzer server reads three config files from environment variables. This repo layers its own files on top of the stock image:
@@ -25,7 +27,18 @@ Notes:
 - `GenericSecretAssignmentRecognizer` is disabled by default (false-positive prone). Flip `enabled: true` in `conf/recognizers.yaml` if you want it.
 - License note: the spaCy Italian pipelines are CC BY-NC-SA 3.0. The English models are MIT.
 
-## Build locally
+## Get the image
+
+Pull the published image (no build needed):
+
+```bash
+docker pull ghcr.io/msiviero/presidio-analyzer-it:latest
+docker run --rm -p 3000:3000 ghcr.io/msiviero/presidio-analyzer-it:latest
+```
+
+Available tags: `latest`, `sha-<commit>` for every build, and `<semver>` / `<major.minor>` for `v*` git tags. Pin a `sha-<commit>` tag for reproducible deploys.
+
+Build locally instead:
 
 ```bash
 docker build -t presidio-analyzer-it .
@@ -47,11 +60,17 @@ curl -s localhost:3000/analyze -H 'content-type: application/json' -d '{
 
 **Analyzer (this repo):**
 
-1. New resource from this git repo, build pack **Dockerfile**.
+Option A — pull the published image (faster, no build on the server):
+
+1. New resource, type **Docker Image**, image `ghcr.io/msiviero/presidio-analyzer-it:latest`.
 2. Port `3000`, health check path `/health` (the image also has a built-in Docker healthcheck).
 3. Enable **Connect To Predefined Network** so the LiteLLM container can resolve it.
 4. No public domain (Presidio has no authentication).
 5. Resources: 1.5 GB RAM, 2 vCPU. Startup takes ~10-30 s (both models load).
+
+Option B — build on Coolify:
+
+1. New resource from this git repo, build pack **Dockerfile**, then the same settings as above.
 
 **Anonymizer (separate resource, no build needed)** — LiteLLM calls it for every `MASK` action:
 
